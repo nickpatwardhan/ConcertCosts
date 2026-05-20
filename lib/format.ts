@@ -11,3 +11,13 @@ export function formatNumber(n: number, digits = 1): string {
     maximumFractionDigits: digits,
   });
 }
+
+export function formatConcertDate(isoDate: string): string {
+  const d = new Date(isoDate + "T12:00:00");
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return d.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}

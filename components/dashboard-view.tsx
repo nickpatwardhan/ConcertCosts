@@ -1,14 +1,18 @@
 "use client";
 
-import type { ConcertRow } from "@/lib/types";
+import { GoalsProgress } from "@/components/goals-progress";
+import type { ConcertGoalsRow, ConcertRow } from "@/lib/types";
 import {
   funPerDollar,
   funPointsPer100,
   toNumber,
   totalCost,
 } from "@/lib/concert-math";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { useChartColors } from "@/hooks/use-chart-colors";
 import { formatMoney, formatNumber } from "@/lib/format";
-import Link from "next/link";
+import { motion } from "motion/react";
 import { useMemo } from "react";
 import {
   Bar,
@@ -56,7 +60,16 @@ function pickMaxBy(
   return best;
 }
 
-export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
+const BAR_RADIUS: [number, number, number, number] = [4, 4, 0, 0];
+
+type DashboardViewProps = {
+  concerts: ConcertRow[];
+  goals: ConcertGoalsRow | null;
+  goalYear: number;
+};
+
+export function DashboardView({ concerts, goals, goalYear }: DashboardViewProps) {
+  const colors = useChartColors();
   const stats = useMemo(() => {
     const n = concerts.length;
     if (n === 0) {
@@ -149,123 +162,130 @@ export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
   if (concerts.length === 0) {
     return (
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold">Dashboard</h1>
-          <p className="opacity-70 mt-1">
-            Once you log a few shows, this page fills up with totals and charts.
-          </p>
-        </div>
-        <div className="card bg-base-100 border border-base-300 shadow-inner">
-          <div className="card-body items-center text-center gap-3 py-16">
-            <h2 className="card-title">No concerts logged yet</h2>
-            <p className="max-w-md opacity-80">
-              No concerts logged yet. Add your first concert to start seeing your
-              dashboard.
-            </p>
-            <Link href="/concerts/new" className="btn btn-primary">
-              Add your first concert
-            </Link>
-          </div>
-        </div>
+        <PageHeader
+          title="Dashboard"
+          subtitle="Once you log a few shows, this page fills up with totals and charts."
+        />
+        <GoalsProgress
+          concerts={concerts}
+          goals={goals}
+          year={goalYear}
+          compact
+        />
+        <EmptyState />
       </div>
     );
   }
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">Dashboard</h1>
-        <p className="opacity-70 mt-1">
-          Big-picture numbers from every concert you have saved.
-        </p>
-      </div>
+      <PageHeader
+        title="Dashboard"
+        subtitle="Big-picture numbers from every concert you have saved."
+      />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Total concerts</div>
-            <div className="stat-value text-primary">{stats.n}</div>
-          </div>
-        </div>
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Total spent</div>
-            <div className="stat-value text-lg sm:text-2xl">
-              {formatMoney(stats.totalSpent)}
-            </div>
-          </div>
-        </div>
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Avg cost / concert</div>
-            <div className="stat-value text-lg sm:text-2xl">
-              {formatMoney(stats.avgCost)}
-            </div>
-          </div>
-        </div>
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Avg fun rating</div>
-            <div className="stat-value">{formatNumber(stats.avgFun, 1)} / 10</div>
+      <GoalsProgress
+        concerts={concerts}
+        goals={goals}
+        year={goalYear}
+        compact
+      />
+
+      {concerts.length === 1 && (
+        <p className="text-sm text-base-content/70 rounded-xl bg-base-100 border border-base-300/60 px-4 py-3">
+          Add more shows to compare trends across concerts.
+        </p>
+      )}
+
+      <section className="app-card">
+        <div className="card-body p-0">
+          <div className="stats stats-vertical sm:stats-horizontal w-full">
+            {[
+              { label: "Total concerts", value: String(stats.n), accent: true },
+              { label: "Total spent", value: formatMoney(stats.totalSpent) },
+              { label: "Avg cost / concert", value: formatMoney(stats.avgCost) },
+              {
+                label: "Avg fun rating",
+                value: `${formatNumber(stats.avgFun, 1)} / 10`,
+              },
+            ].map((item, i) => (
+              <motion.div
+                key={item.label}
+                className="stat border-b sm:border-b-0 sm:border-r border-base-300/50 last:border-0 px-4 py-3"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.05 }}
+              >
+                <div className="stat-title text-xs">{item.label}</div>
+                <div
+                  className={`stat-number ${item.accent ? "text-primary" : ""}`}
+                >
+                  {item.value}
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Avg cost per hour</div>
-            <div className="stat-value text-lg">
-              {stats.avgCostPerHour === null
+      <section className="grid gap-3 sm:grid-cols-2">
+        {[
+          {
+            label: "Avg cost per hour",
+            value:
+              stats.avgCostPerHour === null
                 ? "—"
-                : formatMoney(stats.avgCostPerHour)}
+                : formatMoney(stats.avgCostPerHour),
+            desc: "Total spent ÷ total hours at shows",
+          },
+          {
+            label: "Best value concert",
+            value: stats.bestValue?.concert_name ?? "Not enough data",
+            desc: "Highest fun-per-dollar (cost > $0)",
+          },
+          {
+            label: "Most expensive",
+            value: stats.mostExpensive
+              ? `${stats.mostExpensive.concert_name} (${formatMoney(totalCost(stats.mostExpensive))})`
+              : "—",
+          },
+          {
+            label: "Highest fun rating",
+            value: stats.highestFun
+              ? `${stats.highestFun.concert_name} (${stats.highestFun.fun_rating}/10)`
+              : "—",
+          },
+        ].map((item, i) => (
+          <motion.div
+            key={item.label}
+            className="app-card"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 + i * 0.05 }}
+          >
+            <div className="card-body py-4">
+              <p className="text-xs uppercase tracking-wide text-base-content/60">
+                {item.label}
+              </p>
+              <p className="font-semibold text-base leading-snug mt-1">
+                {item.value}
+              </p>
+              {item.desc && (
+                <p className="text-xs text-base-content/60 mt-1">{item.desc}</p>
+              )}
             </div>
-            <div className="stat-desc">Total spent ÷ total hours at shows</div>
-          </div>
-        </div>
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Best value concert</div>
-            <div className="stat-value text-base leading-snug">
-              {stats.bestValue
-                ? stats.bestValue.concert_name
-                : "Not enough data"}
-            </div>
-            <div className="stat-desc text-xs">
-              Highest fun-per-dollar among shows with a cost greater than $0.
-            </div>
-          </div>
-        </div>
-        <div className="stats shadow bg-base-100 border border-base-300">
-          <div className="stat">
-            <div className="stat-title">Most expensive</div>
-            <div className="stat-value text-base leading-snug">
-              {stats.mostExpensive
-                ? `${stats.mostExpensive.concert_name} (${formatMoney(totalCost(stats.mostExpensive))})`
-                : "—"}
-            </div>
-          </div>
-        </div>
-        <div className="stats shadow bg-base-100 border border-base-300 sm:col-span-2 xl:col-span-1">
-          <div className="stat">
-            <div className="stat-title">Highest fun rating</div>
-            <div className="stat-value text-base leading-snug">
-              {stats.highestFun
-                ? `${stats.highestFun.concert_name} (${stats.highestFun.fun_rating}/10)`
-                : "—"}
-            </div>
-          </div>
-        </div>
+          </motion.div>
+        ))}
       </section>
 
       <section className="grid gap-6">
-        <div className="card bg-base-100 border border-base-300 shadow">
+        <div className="app-card">
           <div className="card-body">
-            <h2 className="card-title">Spending by cost category</h2>
-            <p className="text-sm opacity-70 mb-2">
+            <h2 className="section-title">Spending by cost category</h2>
+            <p className="text-sm text-base-content/70 mb-2">
               Adds up every dollar field across all your concerts.
             </p>
-            <div className="h-80 w-full min-w-0">
+            <div className="h-56 md:h-80 w-full min-w-0 overflow-x-auto">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   layout="vertical"
@@ -283,17 +303,23 @@ export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
                       formatMoney(Number(value ?? 0))
                     }
                   />
-                  <Bar dataKey="amount" name="Spent" fill="#6366f1" />
+                  <Bar
+                    dataKey="amount"
+                    name="Spent"
+                    fill={colors.primary}
+                    radius={BAR_RADIUS}
+                    animationDuration={600}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
         </div>
 
-        <div className="card bg-base-100 border border-base-300 shadow">
+        <div className="app-card">
           <div className="card-body">
-            <h2 className="card-title">Total cost by concert</h2>
-            <div className="h-80 w-full min-w-0">
+            <h2 className="section-title">Total cost by concert</h2>
+            <div className="h-56 md:h-80 w-full min-w-0 overflow-x-auto">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
                   data={perConcertCharts}
@@ -316,7 +342,13 @@ export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
                       payload?.[0]?.payload?.fullName ?? ""
                     }
                   />
-                  <Bar dataKey="totalCost" fill="#a855f7" name="Total" />
+                  <Bar
+                    dataKey="totalCost"
+                    fill={colors.secondary}
+                    name="Total"
+                    radius={BAR_RADIUS}
+                    animationDuration={600}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -324,10 +356,10 @@ export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="card bg-base-100 border border-base-300 shadow">
+          <div className="app-card">
             <div className="card-body">
-              <h2 className="card-title">Fun rating by concert</h2>
-              <div className="h-72 w-full min-w-0">
+              <h2 className="section-title">Fun rating by concert</h2>
+              <div className="h-56 md:h-72 w-full min-w-0 overflow-x-auto">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={perConcertCharts}
@@ -348,21 +380,27 @@ export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
                         payload?.[0]?.payload?.fullName ?? ""
                       }
                     />
-                    <Bar dataKey="fun" fill="#22c55e" name="Fun" />
+                    <Bar
+                      dataKey="fun"
+                      fill={colors.accent}
+                      name="Fun"
+                      radius={BAR_RADIUS}
+                      animationDuration={600}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
             </div>
           </div>
 
-          <div className="card bg-base-100 border border-base-300 shadow">
+          <div className="app-card">
             <div className="card-body">
-              <h2 className="card-title">Fun points per $100 by concert</h2>
-              <p className="text-xs opacity-70">
+              <h2 className="section-title">Fun points per $100 by concert</h2>
+              <p className="text-xs text-base-content/70">
                 Formula: (fun rating ÷ total cost) × 100. Only shows concerts
                 with total cost greater than $0.
               </p>
-              <div className="h-72 w-full min-w-0">
+              <div className="h-56 md:h-72 w-full min-w-0 overflow-x-auto">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={perConcertCharts.filter(
@@ -389,8 +427,10 @@ export function DashboardView({ concerts }: { concerts: ConcertRow[] }) {
                     />
                     <Bar
                       dataKey="funPointsPer100"
-                      fill="#f97316"
+                      fill={colors.info}
                       name="Fun / $100"
+                      radius={BAR_RADIUS}
+                      animationDuration={600}
                     />
                   </BarChart>
                 </ResponsiveContainer>

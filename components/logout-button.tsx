@@ -24,6 +24,7 @@ export function LogoutButton() {
       onClick={handleLogout}
       disabled={loading}
     >
+      {loading && <span className="loading loading-spinner loading-xs" />}
       {loading ? "Signing out…" : "Log out"}
     </button>
   );

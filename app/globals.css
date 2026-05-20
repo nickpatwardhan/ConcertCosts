@@ -1,2 +1,111 @@
 @import "tailwindcss";
-@plugin "daisyui";
+@plugin "daisyui" {
+  /* Default is only light + dark; "all" registers every built-in theme for data-theme="…" */
+  themes: all;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid oklch(var(--p) / 0.6);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .page-shell {
+    @apply space-y-8;
+    animation: page-enter 0.35s ease-out forwards;
+  }
+
+  .page-title {
+    @apply text-3xl md:text-4xl font-bold tracking-tight text-base-content;
+  }
+
+  .page-subtitle {
+    @apply text-sm text-base-content/70 mt-1 max-w-2xl;
+  }
+
+  .section-title {
+    @apply text-lg font-semibold text-base-content;
+  }
+
+  .stat-number {
+    @apply text-2xl md:text-3xl font-semibold tabular-nums;
+  }
+
+  .app-card {
+    @apply card bg-base-100 border border-base-300/60 shadow-sm rounded-2xl transition-shadow duration-200;
+  }
+
+  .app-card-interactive {
+    @apply card bg-base-100 border border-base-300/60 shadow-sm rounded-2xl transition-shadow duration-200;
+  }
+
+  .app-card-interactive:hover {
+    @apply shadow-md border-primary/30;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .app-card-interactive {
+      transition-property: box-shadow, border-color, transform;
+    }
+    .app-card-interactive:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .chart-scroll {
+    @apply w-full min-w-0 overflow-x-auto;
+  }
+
+  .chart-scroll-inner {
+    @apply min-w-[min(100%,28rem)] md:min-w-0;
+  }
+}
+
+@layer utilities {
+  .animate-page-enter {
+    animation: page-enter 0.35s ease-out forwards;
+  }
+
+  .animate-empty-icon {
+    animation: empty-float 4s ease-in-out infinite;
+  }
+
+  @keyframes page-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes empty-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-page-enter,
+  .animate-empty-icon,
+  .page-shell,
+  .app-card-interactive,
+  .app-card-interactive:hover {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

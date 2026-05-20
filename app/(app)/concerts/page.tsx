@@ -1,5 +1,9 @@
 import { ConcertCard } from "@/components/concert-card";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+import { AlertBanner } from "@/components/ui/alert-banner";
 import { createClient } from "@/lib/supabase/server";
+import { GitCompareArrows } from "lucide-react";
 import Link from "next/link";
 
 export default async function ConcertsPage() {
@@ -11,40 +15,38 @@ export default async function ConcertsPage() {
 
   if (error) {
     return (
-      <div role="alert" className="alert alert-error">
-        <span>Could not load concerts: {error.message}</span>
-      </div>
+      <AlertBanner variant="error">
+        Could not load concerts: {error.message}
+      </AlertBanner>
     );
   }
 
   const list = concerts ?? [];
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold">My concerts</h1>
-        <p className="opacity-70 mt-1">
-          Everything here is just for your account.
-        </p>
-      </div>
+    <div className="page-shell">
+      <PageHeader
+        title="My concerts"
+        subtitle="Everything here is just for your account."
+        action={
+          list.length >= 2 ? (
+            <Link
+              href="/concerts/compare"
+              className="btn btn-outline btn-sm gap-1"
+            >
+              <GitCompareArrows className="h-4 w-4" aria-hidden />
+              Compare
+            </Link>
+          ) : undefined
+        }
+      />
 
       {list.length === 0 ? (
-        <div className="card bg-base-100 border border-base-300 shadow-inner">
-          <div className="card-body items-center text-center gap-3 py-16">
-            <h2 className="card-title">No concerts logged yet</h2>
-            <p className="max-w-md opacity-80">
-              No concerts logged yet. Add your first concert to start seeing your
-              dashboard.
-            </p>
-            <Link href="/concerts/new" className="btn btn-primary">
-              Add your first concert
-            </Link>
-          </div>
-        </div>
+        <EmptyState />
       ) : (
-        <div className="grid gap-4">
-          {list.map((c) => (
-            <ConcertCard key={c.id} concert={c} />
+        <div className="grid gap-4 md:grid-cols-2">
+          {list.map((c, i) => (
+            <ConcertCard key={c.id} concert={c} index={i} />
           ))}
         </div>
       )}

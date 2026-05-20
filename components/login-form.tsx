@@ -2,6 +2,8 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { ThemeSelector } from "@/components/theme-selector";
+import { AlertBanner } from "@/components/ui/alert-banner";
+import { LoadingButton } from "@/components/ui/loading-button";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -13,6 +15,9 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [messageVariant, setMessageVariant] = useState<
+    "success" | "error" | "info"
+  >("info");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -22,9 +27,11 @@ export function LoginForm() {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({ email, password });
         if (error) {
+          setMessageVariant("error");
           setMessage(error.message);
           return;
         }
+        setMessageVariant("success");
         setMessage(
           "Check your email to confirm your account (if your project requires it). You can try signing in next.",
         );
@@ -35,6 +42,7 @@ export function LoginForm() {
         password,
       });
       if (error) {
+        setMessageVariant("error");
         setMessage(error.message);
         return;
       }
@@ -48,33 +56,34 @@ export function LoginForm() {
   return (
     <div className="hero min-h-screen bg-gradient-to-br from-base-200 via-base-100 to-base-300">
       <div className="hero-content flex-col lg:flex-row-reverse gap-10 w-full max-w-5xl px-4 py-12">
-        <div className="text-center lg:text-left flex-1 space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+        <div className="text-center lg:text-left flex-1 space-y-4 animate-page-enter">
+          <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
             Your live music diary
-          </div>
+          </span>
           <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight">
             Concert Cost Tracker
           </h1>
-          <p className="text-lg opacity-80 max-w-md mx-auto lg:mx-0">
+          <p className="text-lg text-base-content/80 max-w-md mx-auto lg:mx-0">
             Remember the show, the vibe, and what it really cost — then see
             charts that make sense of your concert spending.
           </p>
-          <ul className="text-sm opacity-70 space-y-1 max-w-md mx-auto lg:mx-0 list-inside list-disc text-left">
+          <ul className="text-sm text-base-content/70 space-y-1 max-w-md mx-auto lg:mx-0 list-inside list-disc text-left">
             <li>Sign up once — your concerts stay private to you.</li>
             <li>Add costs and a fun score after each show.</li>
             <li>Open the dashboard for totals and charts.</li>
           </ul>
-          <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start items-stretch sm:items-end">
-            <ThemeSelector className="max-w-[14rem] mx-auto lg:mx-0" />
+          <div className="pt-2 flex justify-center lg:justify-start">
+            <ThemeSelector className="max-w-[14rem]" />
           </div>
         </div>
 
-        <div className="card bg-base-100 shadow-2xl w-full max-w-md shrink-0 border border-base-300">
+        <div className="card bg-base-100/95 backdrop-blur-sm shadow-2xl w-full max-w-md shrink-0 border border-base-300/60 rounded-2xl animate-page-enter">
           <div className="card-body gap-4">
-            <div className="flex gap-2 justify-center">
+            <div role="tablist" className="tabs tabs-boxed w-full">
               <button
                 type="button"
-                className={`btn btn-sm ${mode === "signin" ? "btn-primary" : "btn-ghost"}`}
+                role="tab"
+                className={`tab flex-1 ${mode === "signin" ? "tab-active" : ""}`}
                 onClick={() => {
                   setMode("signin");
                   setMessage(null);
@@ -84,7 +93,8 @@ export function LoginForm() {
               </button>
               <button
                 type="button"
-                className={`btn btn-sm ${mode === "signup" ? "btn-primary" : "btn-ghost"}`}
+                role="tab"
+                className={`tab flex-1 ${mode === "signup" ? "tab-active" : ""}`}
                 onClick={() => {
                   setMode("signup");
                   setMessage(null);
@@ -97,7 +107,7 @@ export function LoginForm() {
             <h2 className="card-title justify-center text-2xl">
               {mode === "signin" ? "Welcome back" : "Join the party"}
             </h2>
-            <p className="text-center text-sm opacity-70">
+            <p className="text-center text-sm text-base-content/70">
               {mode === "signin"
                 ? "Enter the email and password you used when you signed up."
                 : "Pick an email and a password you will remember."}
@@ -140,25 +150,19 @@ export function LoginForm() {
               </div>
 
               {message && (
-                <div role="status" className="alert alert-info text-sm">
-                  <span>{message}</span>
-                </div>
+                <AlertBanner variant={messageVariant}>{message}</AlertBanner>
               )}
 
-              <button
+              <LoadingButton
                 type="submit"
-                className="btn btn-primary btn-block"
-                disabled={loading}
+                loading={loading}
+                className="btn-block w-full"
               >
-                {loading
-                  ? "Please wait…"
-                  : mode === "signin"
-                    ? "Log in"
-                    : "Create account"}
-              </button>
+                {mode === "signin" ? "Log in" : "Create account"}
+              </LoadingButton>
             </form>
 
-            <p className="text-xs text-center opacity-60">
+            <p className="text-xs text-center text-base-content/50">
               By continuing you agree this is a personal learning project. Never
               share your password.
             </p>

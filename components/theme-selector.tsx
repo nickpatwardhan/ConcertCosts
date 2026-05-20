@@ -4,20 +4,23 @@ import { useLayoutEffect, useState } from "react";
 
 const STORAGE_KEY = "concert-costs-theme";
 
-/** daisyUI built-in theme names — pick a variety for quick “skin” changes. */
-const THEMES = [
+const RECOMMENDED = [
   "light",
   "dark",
   "cupcake",
+  "synthwave",
+  "forest",
+  "dracula",
+] as const;
+
+const MORE = [
   "bumblebee",
   "emerald",
   "corporate",
-  "synthwave",
   "retro",
   "cyberpunk",
   "valentine",
   "garden",
-  "forest",
   "aqua",
   "lofi",
   "pastel",
@@ -25,7 +28,6 @@ const THEMES = [
   "wireframe",
   "black",
   "luxury",
-  "dracula",
   "night",
   "coffee",
   "winter",
@@ -34,11 +36,12 @@ const THEMES = [
   "sunset",
 ] as const;
 
+const ALL = [...RECOMMENDED, ...MORE] as readonly string[];
+
 function readStoredTheme(): string {
   if (typeof window === "undefined") return "light";
   const saved = window.localStorage.getItem(STORAGE_KEY);
-  const themeList = THEMES as readonly string[];
-  return saved && themeList.includes(saved) ? saved : "light";
+  return saved && ALL.includes(saved) ? saved : "light";
 }
 
 export function ThemeSelector({ className }: { className?: string }) {
@@ -51,6 +54,7 @@ export function ThemeSelector({ className }: { className?: string }) {
   function handleChange(next: string) {
     setTheme(next);
     window.localStorage.setItem(STORAGE_KEY, next);
+    window.dispatchEvent(new Event("theme-change"));
   }
 
   return (
@@ -64,11 +68,20 @@ export function ThemeSelector({ className }: { className?: string }) {
         onChange={(e) => handleChange(e.target.value)}
         aria-label="Choose daisyUI theme"
       >
-        {THEMES.map((t) => (
-          <option key={t} value={t}>
-            {t}
-          </option>
-        ))}
+        <optgroup label="Recommended">
+          {RECOMMENDED.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label="More themes">
+          {MORE.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </optgroup>
       </select>
     </label>
   );

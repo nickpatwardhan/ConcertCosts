@@ -22,3 +22,14 @@ export type ConcertRow = {
   notes: string | null;
   created_at: string;
 };
+
+/** One row per user per calendar year in `concert_goals`. */
+export type ConcertGoalsRow = {
+  id: string;
+  user_id: string;
+  goal_year: number;
+  spending_budget: string | number | null;
+  max_concerts: number | null;
+  created_at: string;
+  updated_at: string;
+};

@@ -1,3 +1,4 @@
+import { AppNavDesktop, AppNavMobile } from "@/components/app-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeSelector } from "@/components/theme-selector";
 import { createClient } from "@/lib/supabase/server";
@@ -19,46 +20,39 @@ export default async function AppLayout({
   }
 
   return (
-    <div className="flex flex-col min-h-full bg-base-200">
-      <header className="navbar bg-base-100 shadow-sm border-b border-base-300 flex-wrap gap-2 py-2 px-4">
-        <div className="flex-1 min-w-[12rem]">
-          <Link href="/dashboard" className="btn btn-ghost text-lg font-bold">
+    <div className="flex flex-col min-h-full">
+      <header className="navbar bg-base-100 shadow-sm border-b border-base-300 px-4 gap-2">
+        <div className="flex-1 min-w-0">
+          <Link
+            href="/dashboard"
+            className="btn btn-ghost px-2 text-lg font-bold normal-case"
+          >
             Concert Cost Tracker
           </Link>
-          <p className="text-xs opacity-70 pl-2 max-w-md hidden md:block">
-            Track what you spent, how long you stayed, and how much fun you
-            had — all in one place.
+          <p className="text-xs text-base-content/60 pl-2 max-w-md hidden lg:block truncate">
+            Track spending, time, and fun — all in one place.
           </p>
         </div>
-        <div className="flex-none flex flex-wrap items-center gap-2 justify-end">
-          <span className="text-xs md:text-sm opacity-80 max-w-[12rem] truncate">
+        <div className="flex-none flex items-center gap-2 flex-wrap justify-end">
+          <span className="text-xs text-base-content/70 max-w-[10rem] truncate hidden sm:inline">
             {user.email}
           </span>
-          <ThemeSelector className="max-w-[9rem] hidden sm:block" />
+          <ThemeSelector className="max-w-[8.5rem]" />
           <LogoutButton />
         </div>
       </header>
 
-      <div className="border-b border-base-300 bg-base-100 px-4 py-2 flex flex-wrap items-center gap-2 justify-between">
-        <nav className="join flex-wrap">
-          <Link href="/dashboard" className="btn btn-sm join-item">
-            Dashboard
-          </Link>
-          <Link href="/concerts/new" className="btn btn-sm join-item">
-            Add Concert
-          </Link>
-          <Link href="/concerts" className="btn btn-sm join-item">
-            My Concerts
-          </Link>
-        </nav>
-        <div className="sm:hidden w-full max-w-xs">
-          <ThemeSelector />
+      <div className="hidden md:block border-b border-base-300 bg-base-100 px-4 py-2">
+        <div className="max-w-6xl mx-auto">
+          <AppNavDesktop />
         </div>
       </div>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto p-4 md:p-6">
-        {children}
+      <main className="flex-1 w-full max-w-6xl mx-auto p-4 md:p-6 pb-24 md:pb-6">
+        <div className="page-shell">{children}</div>
       </main>
+
+      <AppNavMobile />
     </div>
   );
 }

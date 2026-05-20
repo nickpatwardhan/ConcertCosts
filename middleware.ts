@@ -35,7 +35,9 @@ export async function middleware(request: NextRequest) {
 
   const path = request.nextUrl.pathname;
   const isProtected =
-    path.startsWith("/dashboard") || path.startsWith("/concerts");
+    path.startsWith("/dashboard") ||
+    path.startsWith("/concerts") ||
+    path.startsWith("/goals");
 
   if (!user && isProtected) {
     const url = request.nextUrl.clone();
